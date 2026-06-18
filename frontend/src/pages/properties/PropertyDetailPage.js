@@ -269,34 +269,4 @@ export default function PropertyDetailPage() {
                       onChange={e => setInquiry(s => ({ ...s, phone: e.target.value }))} />
                   </div>
                   <button className="btn btn-primary btn-block" type="submit" disabled={sending}>
-                    {sending ? 'Sending...' : 'Send Inquiry'}
-                  </button>
-                </form>
-              )}
-
-              <div className="no-broker-badge">
-                <span>🚫</span>
-                <div>
-                  <strong>Zero Brokerage</strong>
-                  <p>Contact owner directly — save on broker fees</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Quick Summary */}
-            <div className="summary-card">
-              <div className="summary-row"><span>PG Type</span><span className="pg-type-badge" style={pgBadgeStyle}>{getPgTypeLabel(property.pgType)}</span></div>
-              <div className="summary-row"><span>Starting Rent</span><span className="price-sm">{formatPrice(property.price)}</span></div>
-              {property.deposit > 0 && <div className="summary-row"><span>Deposit</span><span>₹{property.deposit?.toLocaleString('en-IN')}</span></div>}
-              <div className="summary-row"><span>Meals</span><span>{property.mealsIncluded ? '✅ Included' : '❌ Not included'}</span></div>
-              {property.curfewTime && <div className="summary-row"><span>Curfew</span><span>🕐 {property.curfewTime}</span></div>}
-              <div className="summary-row"><span>City</span><span>{property.address?.city}</span></div>
-              <div className="summary-row"><span>Views</span><span>{property.views}</span></div>
-              <div className="summary-row"><span>Listed On</span><span style={{ fontSize: 12 }}>{formatDate(property.createdAt)}</span></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
+       

@@ -57,6 +57,4 @@ export const updateAdminUser = (id, data) => API.put(`/admin/users/${id}`, data)
 export const deleteAdminUser = (id) => API.delete(`/admin/users/${id}`);
 export const getAdminProperties = (params) => API.get('/admin/properties', { params });
 export const updateAdminProperty = (id, data) => API.put(`/admin/properties/${id}`, data);
-export const deleteAdminProperty = (id) => API.delete(`/admin/properties/${id}`);
-
-export default API;
+export const deleteAdminProperty = (id) => API.delete(`/admin/proper

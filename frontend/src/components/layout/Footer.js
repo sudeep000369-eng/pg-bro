@@ -56,9 +56,4 @@ export default function Footer() {
           </div>
         </div>
         <div className="footer-bottom">
-          <p>© 2024 PG BRO. All rights reserved. | <a href="#">Privacy Policy</a> | <a href="#">Terms of Service</a> | Zero Brokerage Platform</p>
-        </div>
-      </div>
-    </footer>
-  );
-}
+          <p>© 2024 PG BRO. All rights reserved. | <a href=
