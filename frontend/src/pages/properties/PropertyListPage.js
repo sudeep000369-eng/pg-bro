@@ -2,8 +2,16 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import PropertyCard from '../../components/properties/PropertyCard';
 import { getProperties } from '../../utils/api';
-import { CITIES, PROPERTY_TYPES, BHK_OPTIONS, FURNISHING_TYPES } from '../../utils/helpers';
+import { CITIES, ROOM_TYPES, BUDGET_RANGES } from '../../utils/helpers';
 import './PropertyListPage.css';
+
+const PG_TYPES = [
+  { value: '', label: 'All PGs' },
+  { value: 'boys', label: '👦 Boys PG' },
+  { value: 'girls', label: '👩 Girls PG' },
+  { value: 'colive', label: '🤝 Co-Living' },
+  { value: 'hostel', label: '🏨 Hostel' }
+];
 
 const SORT_OPTIONS = [
   { value: '-createdAt', label: 'Newest First' },
@@ -23,10 +31,9 @@ export default function PropertyListPage() {
 
   const [filters, setFilters] = useState({
     city: searchParams.get('city') || '',
-    listingType: searchParams.get('listingType') || '',
-    type: searchParams.get('type') || '',
-    bhk: searchParams.get('bhk') || '',
-    furnishing: searchParams.get('furnishing') || '',
+    pgType: searchParams.get('pgType') || '',
+    roomType: searchParams.get('roomType') || '',
+    mealsIncluded: searchParams.get('mealsIncluded') || '',
     minPrice: searchParams.get('minPrice') || '',
     maxPrice: searchParams.get('maxPrice') || '',
     sort: searchParams.get('sort') || '-createdAt',
@@ -43,9 +50,8 @@ export default function PropertyListPage() {
       setTotal(data.total);
       setPages(data.pages);
       setPage(pg);
-    } catch (err) {
-      console.error(err);
-    } finally { setLoading(false); }
+    } catch (err) { console.error(err); }
+    finally { setLoading(false); }
   }, [filters]);
 
   useEffect(() => { fetchProperties(1); }, [filters]);
@@ -57,12 +63,23 @@ export default function PropertyListPage() {
     setSearchParams(params);
   };
 
+  const setBudgetRange = (range) => {
+    handleFilter('minPrice', range ? String(range.min) : '');
+    handleFilter('maxPrice', range ? String(range.max) : '');
+  };
+
   const clearFilters = () => {
-    setFilters({ city: '', listingType: '', type: '', bhk: '', furnishing: '', minPrice: '', maxPrice: '', sort: '-createdAt', search: '' });
+    setFilters({ city: '', pgType: '', roomType: '', mealsIncluded: '', minPrice: '', maxPrice: '', sort: '-createdAt', search: '' });
     setSearchParams({});
   };
 
-  const activeFilterCount = Object.values(filters).filter(v => v && v !== '-createdAt').length;
+  const activeFilterCount = [filters.city, filters.pgType, filters.roomType, filters.mealsIncluded, filters.minPrice].filter(Boolean).length;
+
+  const getPageTitle = () => {
+    const types = { boys: 'Boys PG', girls: 'Girls PG', colive: 'Co-Living Spaces', hostel: 'Hostels' };
+    const t = types[filters.pgType] || 'PG & Hostels';
+    return filters.city ? `${t} in ${filters.city}` : t;
+  };
 
   return (
     <div className="property-list-page">
@@ -70,14 +87,11 @@ export default function PropertyListPage() {
         {/* Top Bar */}
         <div className="list-topbar">
           <div className="list-info">
-            <h1 className="list-title">
-              {filters.listingType === 'sale' ? 'Properties for Sale' : filters.listingType === 'pg' ? 'PG/Hostel' : 'Properties for Rent'}
-              {filters.city ? ` in ${filters.city}` : ''}
-            </h1>
-            <p className="list-count">{total} properties found</p>
+            <h1 className="list-title">{getPageTitle()}</h1>
+            <p className="list-count">{total} PGs found</p>
           </div>
           <div className="list-controls">
-            <select className="form-control form-select" value={filters.sort} onChange={e => handleFilter('sort', e.target.value)}>
+            <select className="form-control form-select" value={filters.sort} onChange={e => handleFilter('sort', e.target.value)} style={{ maxWidth: 180 }}>
               {SORT_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
             </select>
             <button className={`btn ${showFilters ? 'btn-primary' : 'btn-outline'} btn-sm`} onClick={() => setShowFilters(!showFilters)}>
@@ -86,10 +100,20 @@ export default function PropertyListPage() {
           </div>
         </div>
 
-        {/* Search Bar */}
+        {/* Search */}
         <div className="list-search">
-          <input className="form-control" placeholder="🔍 Search properties..." value={filters.search}
+          <input className="form-control" placeholder="🔍 Search PG name, locality..." value={filters.search}
             onChange={e => handleFilter('search', e.target.value)} />
+        </div>
+
+        {/* PG Type Tabs */}
+        <div className="pg-type-tabs">
+          {PG_TYPES.map(t => (
+            <button key={t.value} className={`pg-tab ${filters.pgType === t.value ? 'active' : ''} ${t.value}`}
+              onClick={() => handleFilter('pgType', t.value)}>
+              {t.label}
+            </button>
+          ))}
         </div>
 
         {/* Filters Panel */}
@@ -104,33 +128,27 @@ export default function PropertyListPage() {
                 </select>
               </div>
               <div className="form-group">
-                <label>Listing Type</label>
-                <select className="form-control form-select" value={filters.listingType} onChange={e => handleFilter('listingType', e.target.value)}>
-                  <option value="">All Types</option>
-                  <option value="rent">For Rent</option>
-                  <option value="sale">For Sale</option>
-                  <option value="pg">PG/Hostel</option>
+                <label>Room Type</label>
+                <select className="form-control form-select" value={filters.roomType} onChange={e => handleFilter('roomType', e.target.value)}>
+                  <option value="">Any Room</option>
+                  {ROOM_TYPES.map(r => <option key={r.value} value={r.value}>{r.label}</option>)}
                 </select>
               </div>
               <div className="form-group">
-                <label>Property Type</label>
-                <select className="form-control form-select" value={filters.type} onChange={e => handleFilter('type', e.target.value)}>
-                  <option value="">All</option>
-                  {PROPERTY_TYPES.map(t => <option key={t} value={t}>{t.charAt(0).toUpperCase() + t.slice(1)}</option>)}
-                </select>
-              </div>
-              <div className="form-group">
-                <label>BHK</label>
-                <select className="form-control form-select" value={filters.bhk} onChange={e => handleFilter('bhk', e.target.value)}>
-                  <option value="">Any BHK</option>
-                  {BHK_OPTIONS.map(b => <option key={b} value={b}>{b} BHK</option>)}
-                </select>
-              </div>
-              <div className="form-group">
-                <label>Furnishing</label>
-                <select className="form-control form-select" value={filters.furnishing} onChange={e => handleFilter('furnishing', e.target.value)}>
+                <label>Meals</label>
+                <select className="form-control form-select" value={filters.mealsIncluded} onChange={e => handleFilter('mealsIncluded', e.target.value)}>
                   <option value="">Any</option>
-                  {FURNISHING_TYPES.map(f => <option key={f} value={f}>{f.replace('-', ' ').replace(/\b\w/g, l => l.toUpperCase())}</option>)}
+                  <option value="true">Meals Included 🍽️</option>
+                </select>
+              </div>
+              <div className="form-group">
+                <label>Budget</label>
+                <select className="form-control form-select" onChange={e => {
+                  const range = BUDGET_RANGES[e.target.value];
+                  if (range) setBudgetRange(range); else setBudgetRange(null);
+                }}>
+                  <option value="">Any Budget</option>
+                  {BUDGET_RANGES.map((r, i) => <option key={i} value={i}>{r.label}</option>)}
                 </select>
               </div>
               <div className="form-group">
@@ -140,7 +158,7 @@ export default function PropertyListPage() {
               </div>
               <div className="form-group">
                 <label>Max Price (₹)</label>
-                <input className="form-control" type="number" placeholder="No Limit" value={filters.maxPrice}
+                <input className="form-control" type="number" placeholder="No limit" value={filters.maxPrice}
                   onChange={e => handleFilter('maxPrice', e.target.value)} />
               </div>
             </div>
@@ -150,23 +168,21 @@ export default function PropertyListPage() {
           </div>
         )}
 
-        {/* Quick Filter Chips */}
+        {/* Quick Room Type Chips */}
         <div className="quick-filters">
-          {['rent', 'sale', 'pg'].map(t => (
-            <button key={t} className={`filter-chip ${filters.listingType === t ? 'active' : ''}`}
-              onClick={() => handleFilter('listingType', filters.listingType === t ? '' : t)}>
-              {t === 'pg' ? 'PG/Hostel' : t === 'sale' ? 'For Sale' : 'For Rent'}
+          {ROOM_TYPES.map(r => (
+            <button key={r.value} className={`filter-chip ${filters.roomType === r.value ? 'active' : ''}`}
+              onClick={() => handleFilter('roomType', filters.roomType === r.value ? '' : r.value)}>
+              {r.label}
             </button>
           ))}
-          {BHK_OPTIONS.map(b => (
-            <button key={b} className={`filter-chip ${filters.bhk === String(b) ? 'active' : ''}`}
-              onClick={() => handleFilter('bhk', filters.bhk === String(b) ? '' : String(b))}>
-              {b} BHK
-            </button>
-          ))}
+          <button className={`filter-chip ${filters.mealsIncluded === 'true' ? 'active' : ''}`}
+            onClick={() => handleFilter('mealsIncluded', filters.mealsIncluded === 'true' ? '' : 'true')}>
+            🍽️ Meals Included
+          </button>
         </div>
 
-        {/* Content */}
+        {/* Results */}
         {loading ? (
           <div className="loading"><div className="spinner" /></div>
         ) : properties.length > 0 ? (
@@ -177,7 +193,7 @@ export default function PropertyListPage() {
             {pages > 1 && (
               <div className="pagination">
                 <button className="btn btn-outline btn-sm" disabled={page <= 1} onClick={() => fetchProperties(page - 1)}>← Prev</button>
-                {Array.from({ length: pages }, (_, i) => i + 1).map(pg => (
+                {Array.from({ length: Math.min(pages, 7) }, (_, i) => i + 1).map(pg => (
                   <button key={pg} className={`btn btn-sm ${pg === page ? 'btn-primary' : 'btn-ghost'}`} onClick={() => fetchProperties(pg)}>{pg}</button>
                 ))}
                 <button className="btn btn-outline btn-sm" disabled={page >= pages} onClick={() => fetchProperties(page + 1)}>Next →</button>
@@ -186,8 +202,8 @@ export default function PropertyListPage() {
           </>
         ) : (
           <div className="empty-state">
-            <div className="empty-icon">🔍</div>
-            <h3>No properties found</h3>
+            <div className="empty-icon">🏠</div>
+            <h3>No PGs found</h3>
             <p>Try adjusting your filters or search in a different city.</p>
             <button className="btn btn-primary mt-16" onClick={clearFilters}>Clear Filters</button>
           </div>

@@ -1,6 +1,6 @@
-# 🏠 NoBroker Clone — Full Stack Real Estate Platform
+# 🏠 PG BRO — Full Stack Real Estate Platform
 
-A complete NoBroker-like platform built with **React + Node.js + MongoDB** with **zero brokerage** between owners and tenants/buyers.
+A complete PG BRO-like platform built with **React + Node.js + MongoDB** with **zero brokerage** between owners and tenants/buyers.
 
 ---
 
@@ -46,7 +46,7 @@ A complete NoBroker-like platform built with **React + Node.js + MongoDB** with 
 ## 📁 Project Structure
 
 ```
-nobroker-clone/
+pg-bro/
 ├── backend/
 │   ├── src/
 │   │   ├── models/         # MongoDB models (User, Property, Message, Inquiry)
@@ -84,7 +84,7 @@ nobroker-clone/
 
 ### 1. Clone / Navigate to project
 ```bash
-cd nobroker-clone
+cd pg-bro
 ```
 
 ### 2. Setup Backend
@@ -115,7 +115,7 @@ http://localhost:3000
 
 | Role | Email | Password |
 |------|-------|----------|
-| Admin | admin@nobroker.com | Admin@123 |
+| Admin | admin@pgbro.com | Admin@123 |
 | Owner | owner1@test.com | Owner@123 |
 | Tenant | tenant1@test.com | Tenant@123 |
 
@@ -148,4 +148,4 @@ Pull requests welcome! For major changes, please open an issue first.
 
 ---
 
-Built with ❤️ — NoBroker Clone
+Built with ❤️ — PG BRO

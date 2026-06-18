@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { createProperty } from '../../utils/api';
-import { CITIES, AMENITIES } from '../../utils/helpers';
+import { CITIES, PG_AMENITIES, NEARBY_OPTIONS } from '../../utils/helpers';
 import toast from 'react-hot-toast';
 import './PostPropertyPage.css';
 
-const STEPS = ['Basic Info', 'Property Details', 'Address', 'Amenities & Photos', 'Review'];
+const STEPS = ['PG Type', 'Pricing & Rooms', 'Address', 'Amenities & Rules', 'Photos & Review'];
 
 export default function PostPropertyPage() {
   const navigate = useNavigate();
@@ -15,67 +15,79 @@ export default function PostPropertyPage() {
   const [previewUrls, setPreviewUrls] = useState([]);
 
   const [form, setForm] = useState({
-    title: '', description: '', type: 'apartment', listingType: 'rent',
-    price: '', deposit: '', area: '', bhk: '2', bathrooms: '1', balconies: '0',
-    floor: '0', totalFloors: '5', furnishing: 'unfurnished', parking: 'none',
-    facing: 'east', availableFrom: '', preferredTenants: 'anyone',
+    pgType: 'boys', title: '', description: '',
+    price: '', priceDouble: '', priceTriple: '', priceDorm: '', deposit: '', noticePeriod: '1',
+    totalRooms: '', totalBeds: '',
+    roomType: ['single'],
+    mealsIncluded: false, mealTypes: [],
+    curfewTime: '', guestAllowed: false, smokingAllowed: false, drinkingAllowed: false, cookingAllowed: false, petsAllowed: false,
     street: '', locality: '', city: '', state: '', pincode: '', landmark: '',
-    amenities: []
+    amenities: [], nearby: []
   });
 
   const set = (key, value) => setForm(f => ({ ...f, [key]: value }));
 
-  const toggleAmenity = (key) => {
-    setForm(f => ({
-      ...f,
-      amenities: f.amenities.includes(key) ? f.amenities.filter(a => a !== key) : [...f.amenities, key]
-    }));
-  };
+  const toggleArr = (key, val) => setForm(f => ({
+    ...f, [key]: f[key].includes(val) ? f[key].filter(x => x !== val) : [...f[key], val]
+  }));
 
   const handleImages = (e) => {
     const files = Array.from(e.target.files);
     setImages(prev => [...prev, ...files].slice(0, 10));
-    const urls = files.map(f => URL.createObjectURL(f));
-    setPreviewUrls(prev => [...prev, ...urls].slice(0, 10));
-  };
-
-  const removeImage = (i) => {
-    setImages(prev => prev.filter((_, idx) => idx !== i));
-    setPreviewUrls(prev => prev.filter((_, idx) => idx !== i));
+    setPreviewUrls(prev => [...prev, ...files.map(f => URL.createObjectURL(f))].slice(0, 10));
   };
 
   const handleSubmit = async () => {
+    if (!form.title || !form.pgType || !form.price || !form.locality || !form.city) {
+      toast.error('Please fill in all required fields'); return;
+    }
     setLoading(true);
     try {
       const fd = new FormData();
       const address = { street: form.street, locality: form.locality, city: form.city, state: form.state, pincode: form.pincode, landmark: form.landmark };
-      Object.entries(form).forEach(([k, v]) => {
-        if (!['street','locality','city','state','pincode','landmark','amenities'].includes(k)) fd.append(k, v);
-      });
+      const skip = ['street', 'locality', 'city', 'state', 'pincode', 'landmark', 'amenities', 'roomType', 'mealTypes', 'nearby'];
+      Object.entries(form).forEach(([k, v]) => { if (!skip.includes(k)) fd.append(k, v); });
       fd.append('address', JSON.stringify(address));
       fd.append('amenities', JSON.stringify(form.amenities));
+      fd.append('roomType', JSON.stringify(form.roomType));
+      fd.append('mealTypes', JSON.stringify(form.mealTypes));
+      fd.append('nearby', JSON.stringify(form.nearby));
       images.forEach(img => fd.append('images', img));
       const { data } = await createProperty(fd);
-      toast.success('🎉 Property posted! Under review by admin.');
+      toast.success('🎉 PG listed! Under review by admin.');
       navigate(`/properties/${data._id}`);
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to post property');
+      toast.error(err.response?.data?.message || 'Failed to list PG');
     } finally { setLoading(false); }
   };
 
-  const isStepValid = () => {
-    if (step === 0) return form.title && form.type && form.listingType;
-    if (step === 1) return form.price && form.area && form.bhk;
-    if (step === 2) return form.locality && form.city && form.state;
-    return true;
-  };
+  const pgTypes = [
+    { value: 'boys', icon: '👦', label: 'Boys PG', desc: 'For male tenants only' },
+    { value: 'girls', icon: '👩', label: 'Girls PG', desc: 'For female tenants only' },
+    { value: 'colive', icon: '🤝', label: 'Co-Living', desc: 'For working professionals' },
+    { value: 'hostel', icon: '🏨', label: 'Hostel', desc: 'Shared dormitory style' }
+  ];
+
+  const roomTypes = [
+    { value: 'single', label: 'Single Room' },
+    { value: 'double', label: 'Double Sharing' },
+    { value: 'triple', label: 'Triple Sharing' },
+    { value: 'dormitory', label: 'Dormitory (4+ beds)' }
+  ];
+
+  const mealOptions = [
+    { value: 'breakfast', label: '🌅 Breakfast' },
+    { value: 'lunch', label: '☀️ Lunch' },
+    { value: 'dinner', label: '🌙 Dinner' },
+    { value: 'all-meals', label: '🍽️ All Meals' }
+  ];
 
   return (
     <div className="post-property-page">
       <div className="container">
         <div className="post-header">
-          <h1>📋 Post Your Property</h1>
-          <p>List your property for FREE and connect with genuine buyers & tenants</p>
+          <h1>🏠 List Your PG for FREE</h1>
+          <p>Get genuine tenants directly — no broker, no commission</p>
         </div>
 
         {/* Stepper */}
@@ -90,136 +102,126 @@ export default function PostPropertyPage() {
         </div>
 
         <div className="post-form-card">
-          {/* Step 0: Basic Info */}
+
+          {/* Step 0: PG Type */}
           {step === 0 && (
             <div className="form-step">
-              <h2>Basic Information</h2>
-              <div className="form-group">
-                <label>Property Title *</label>
-                <input className="form-control" placeholder="e.g. 2 BHK Apartment in Koramangala" value={form.title}
+              <h2>What type of PG are you listing?</h2>
+              <div className="pg-type-select">
+                {pgTypes.map(t => (
+                  <div key={t.value} className={`pg-type-option ${form.pgType === t.value ? 'active' : ''}`}
+                    onClick={() => set('pgType', t.value)}>
+                    <div className="pto-icon">{t.icon}</div>
+                    <div className="pto-label">{t.label}</div>
+                    <div className="pto-desc">{t.desc}</div>
+                  </div>
+                ))}
+              </div>
+              <div className="form-group mt-20">
+                <label>PG Title *</label>
+                <input className="form-control" placeholder="e.g. Sunshine Boys PG - Koramangala" value={form.title}
                   onChange={e => set('title', e.target.value)} />
               </div>
               <div className="form-group">
                 <label>Description *</label>
-                <textarea className="form-control" rows="4" placeholder="Describe your property, nearby amenities, transport links..."
+                <textarea className="form-control" rows="4" placeholder="Describe your PG, facilities, nearby areas, house rules..."
                   value={form.description} onChange={e => set('description', e.target.value)} />
-              </div>
-              <div className="form-row">
-                <div className="form-group">
-                  <label>Listing Type *</label>
-                  <div className="type-select">
-                    {[{v:'rent',l:'🏠 For Rent'},{v:'sale',l:'💰 For Sale'},{v:'pg',l:'🛏 PG/Hostel'}].map(t => (
-                      <button key={t.v} type="button" className={`type-btn ${form.listingType === t.v ? 'active' : ''}`}
-                        onClick={() => set('listingType', t.v)}>{t.l}</button>
-                    ))}
-                  </div>
-                </div>
-                <div className="form-group">
-                  <label>Property Type *</label>
-                  <select className="form-control form-select" value={form.type} onChange={e => set('type', e.target.value)}>
-                    {['apartment','house','villa','plot','commercial','pg'].map(t => (
-                      <option key={t} value={t}>{t.charAt(0).toUpperCase() + t.slice(1)}</option>
-                    ))}
-                  </select>
-                </div>
               </div>
             </div>
           )}
 
-          {/* Step 1: Details */}
+          {/* Step 1: Pricing */}
           {step === 1 && (
             <div className="form-step">
-              <h2>Property Details</h2>
+              <h2>Pricing & Room Details</h2>
+              <p className="step-desc">Enter rent for each room type you offer. Leave blank if not available.</p>
+              <div className="room-type-toggle">
+                {roomTypes.map(r => (
+                  <div key={r.value} className={`rt-chip ${form.roomType.includes(r.value) ? 'active' : ''}`}
+                    onClick={() => toggleArr('roomType', r.value)}>
+                    {r.label}
+                  </div>
+                ))}
+              </div>
               <div className="form-row">
-                <div className="form-group">
-                  <label>Price (₹) *</label>
-                  <input className="form-control" type="number" placeholder={form.listingType === 'rent' ? 'Monthly rent' : 'Sale price'}
-                    value={form.price} onChange={e => set('price', e.target.value)} />
-                </div>
-                {form.listingType !== 'sale' && (
+                {form.roomType.includes('single') && (
                   <div className="form-group">
-                    <label>Security Deposit (₹)</label>
-                    <input className="form-control" type="number" placeholder="Deposit amount"
-                      value={form.deposit} onChange={e => set('deposit', e.target.value)} />
+                    <label>Single Room Rent (₹/mo) *</label>
+                    <input className="form-control" type="number" placeholder="e.g. 8000" value={form.price} onChange={e => set('price', e.target.value)} />
+                  </div>
+                )}
+                {form.roomType.includes('double') && (
+                  <div className="form-group">
+                    <label>Double Sharing Rent (₹/mo)</label>
+                    <input className="form-control" type="number" placeholder="e.g. 6000" value={form.priceDouble} onChange={e => set('priceDouble', e.target.value)} />
+                  </div>
+                )}
+                {form.roomType.includes('triple') && (
+                  <div className="form-group">
+                    <label>Triple Sharing Rent (₹/mo)</label>
+                    <input className="form-control" type="number" placeholder="e.g. 5000" value={form.priceTriple} onChange={e => set('priceTriple', e.target.value)} />
+                  </div>
+                )}
+                {form.roomType.includes('dormitory') && (
+                  <div className="form-group">
+                    <label>Dormitory Rent (₹/mo)</label>
+                    <input className="form-control" type="number" placeholder="e.g. 3500" value={form.priceDorm} onChange={e => set('priceDorm', e.target.value)} />
                   </div>
                 )}
                 <div className="form-group">
-                  <label>Area (sqft) *</label>
-                  <input className="form-control" type="number" placeholder="Built-up area" value={form.area}
-                    onChange={e => set('area', e.target.value)} />
+                  <label>Security Deposit (₹)</label>
+                  <input className="form-control" type="number" placeholder="e.g. 15000" value={form.deposit} onChange={e => set('deposit', e.target.value)} />
+                </div>
+                <div className="form-group">
+                  <label>Notice Period (months)</label>
+                  <select className="form-control form-select" value={form.noticePeriod} onChange={e => set('noticePeriod', e.target.value)}>
+                    <option value="1">1 month</option>
+                    <option value="2">2 months</option>
+                    <option value="3">3 months</option>
+                  </select>
+                </div>
+                <div className="form-group">
+                  <label>Total Rooms</label>
+                  <input className="form-control" type="number" placeholder="e.g. 20" value={form.totalRooms} onChange={e => set('totalRooms', e.target.value)} />
+                </div>
+                <div className="form-group">
+                  <label>Total Beds/Capacity</label>
+                  <input className="form-control" type="number" placeholder="e.g. 40" value={form.totalBeds} onChange={e => set('totalBeds', e.target.value)} />
                 </div>
               </div>
-              <div className="form-row">
-                <div className="form-group">
-                  <label>BHK *</label>
-                  <select className="form-control form-select" value={form.bhk} onChange={e => set('bhk', e.target.value)}>
-                    {[1,2,3,4,5].map(n => <option key={n} value={n}>{n} BHK</option>)}
-                  </select>
-                </div>
-                <div className="form-group">
-                  <label>Bathrooms</label>
-                  <select className="form-control form-select" value={form.bathrooms} onChange={e => set('bathrooms', e.target.value)}>
-                    {[1,2,3,4].map(n => <option key={n} value={n}>{n}</option>)}
-                  </select>
-                </div>
-                <div className="form-group">
-                  <label>Balconies</label>
-                  <select className="form-control form-select" value={form.balconies} onChange={e => set('balconies', e.target.value)}>
-                    {[0,1,2,3].map(n => <option key={n} value={n}>{n}</option>)}
-                  </select>
-                </div>
-                <div className="form-group">
-                  <label>Floor</label>
-                  <input className="form-control" type="number" value={form.floor} onChange={e => set('floor', e.target.value)} />
-                </div>
+
+              {/* Meals */}
+              <div className="form-group mt-16">
+                <label style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <input type="checkbox" checked={form.mealsIncluded} onChange={e => set('mealsIncluded', e.target.checked)} />
+                  <span>Meals Included in Rent</span>
+                </label>
               </div>
-              <div className="form-row">
-                <div className="form-group">
-                  <label>Furnishing</label>
-                  <select className="form-control form-select" value={form.furnishing} onChange={e => set('furnishing', e.target.value)}>
-                    <option value="unfurnished">Unfurnished</option>
-                    <option value="semi-furnished">Semi-Furnished</option>
-                    <option value="fully-furnished">Fully-Furnished</option>
-                  </select>
+              {form.mealsIncluded && (
+                <div className="meal-types">
+                  {mealOptions.map(m => (
+                    <div key={m.value} className={`meal-chip ${form.mealTypes.includes(m.value) ? 'active' : ''}`}
+                      onClick={() => toggleArr('mealTypes', m.value)}>
+                      {m.label}
+                    </div>
+                  ))}
                 </div>
-                <div className="form-group">
-                  <label>Parking</label>
-                  <select className="form-control form-select" value={form.parking} onChange={e => set('parking', e.target.value)}>
-                    <option value="none">No Parking</option>
-                    <option value="bike">Bike</option>
-                    <option value="car">Car</option>
-                    <option value="both">Both</option>
-                  </select>
-                </div>
-                <div className="form-group">
-                  <label>Preferred Tenants</label>
-                  <select className="form-control form-select" value={form.preferredTenants} onChange={e => set('preferredTenants', e.target.value)}>
-                    <option value="anyone">Anyone</option>
-                    <option value="family">Family</option>
-                    <option value="bachelor">Bachelor</option>
-                    <option value="company">Company</option>
-                  </select>
-                </div>
-                <div className="form-group">
-                  <label>Available From</label>
-                  <input className="form-control" type="date" value={form.availableFrom} onChange={e => set('availableFrom', e.target.value)} />
-                </div>
-              </div>
+              )}
             </div>
           )}
 
           {/* Step 2: Address */}
           {step === 2 && (
             <div className="form-step">
-              <h2>Property Address</h2>
+              <h2>PG Location</h2>
               <div className="form-row">
-                <div className="form-group" style={{gridColumn:'1/-1'}}>
-                  <label>Street / Area *</label>
-                  <input className="form-control" placeholder="e.g. 5th Cross, BTM Layout" value={form.street}
+                <div className="form-group" style={{ gridColumn: '1/-1' }}>
+                  <label>Street Address</label>
+                  <input className="form-control" placeholder="e.g. 12th Main Road, 5th Cross" value={form.street}
                     onChange={e => set('street', e.target.value)} />
                 </div>
                 <div className="form-group">
-                  <label>Locality / Neighbourhood *</label>
+                  <label>Locality / Area *</label>
                   <input className="form-control" placeholder="e.g. Koramangala" value={form.locality}
                     onChange={e => set('locality', e.target.value)} />
                 </div>
@@ -232,37 +234,76 @@ export default function PostPropertyPage() {
                 </div>
                 <div className="form-group">
                   <label>State *</label>
-                  <input className="form-control" placeholder="State" value={form.state}
-                    onChange={e => set('state', e.target.value)} />
+                  <input className="form-control" placeholder="State" value={form.state} onChange={e => set('state', e.target.value)} />
                 </div>
                 <div className="form-group">
                   <label>PIN Code</label>
-                  <input className="form-control" placeholder="560001" value={form.pincode}
-                    onChange={e => set('pincode', e.target.value)} />
+                  <input className="form-control" placeholder="560001" value={form.pincode} onChange={e => set('pincode', e.target.value)} />
                 </div>
-                <div className="form-group" style={{gridColumn:'1/-1'}}>
-                  <label>Landmark (optional)</label>
-                  <input className="form-control" placeholder="Near XYZ school / hospital" value={form.landmark}
+                <div className="form-group" style={{ gridColumn: '1/-1' }}>
+                  <label>Nearest Landmark</label>
+                  <input className="form-control" placeholder="e.g. Near Koramangala BDA Complex" value={form.landmark}
                     onChange={e => set('landmark', e.target.value)} />
                 </div>
+              </div>
+              {/* Nearby */}
+              <h3 style={{ marginTop: 20, marginBottom: 12, fontSize: 15, fontWeight: 700 }}>What's Nearby?</h3>
+              <div className="amenities-select">
+                {NEARBY_OPTIONS.map(n => (
+                  <div key={n.key} className={`amenity-chip ${form.nearby.includes(n.key) ? 'active' : ''}`}
+                    onClick={() => toggleArr('nearby', n.key)}>
+                    <span>{n.icon}</span> {n.label}
+                  </div>
+                ))}
               </div>
             </div>
           )}
 
-          {/* Step 3: Amenities & Photos */}
+          {/* Step 3: Amenities & Rules */}
           {step === 3 && (
             <div className="form-step">
               <h2>Amenities</h2>
               <div className="amenities-select">
-                {AMENITIES.map(a => (
+                {PG_AMENITIES.map(a => (
                   <div key={a.key} className={`amenity-chip ${form.amenities.includes(a.key) ? 'active' : ''}`}
-                    onClick={() => toggleAmenity(a.key)}>
+                    onClick={() => toggleArr('amenities', a.key)}>
                     <span>{a.icon}</span> {a.label}
                   </div>
                 ))}
               </div>
 
-              <h2 style={{marginTop:'28px'}}>Property Photos</h2>
+              <h2 style={{ marginTop: 28 }}>PG Rules</h2>
+              <div className="rules-checklist">
+                {[
+                  { key: 'guestAllowed', label: '👤 Guests Allowed' },
+                  { key: 'cookingAllowed', label: '🍳 Cooking Allowed' },
+                  { key: 'smokingAllowed', label: '🚬 Smoking Allowed' },
+                  { key: 'drinkingAllowed', label: '🍺 Drinking Allowed' },
+                  { key: 'petsAllowed', label: '🐾 Pets Allowed' }
+                ].map(r => (
+                  <label key={r.key} className="rule-check">
+                    <input type="checkbox" checked={form[r.key]} onChange={e => set(r.key, e.target.checked)} />
+                    <span>{r.label}</span>
+                  </label>
+                ))}
+              </div>
+
+              <div className="form-group mt-16">
+                <label>Curfew Time (optional)</label>
+                <select className="form-control form-select" value={form.curfewTime} onChange={e => set('curfewTime', e.target.value)}>
+                  <option value="">No Curfew</option>
+                  {['9:00 PM', '9:30 PM', '10:00 PM', '10:30 PM', '11:00 PM', '11:30 PM', '12:00 AM'].map(t => (
+                    <option key={t} value={t}>{t}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          )}
+
+          {/* Step 4: Photos & Review */}
+          {step === 4 && (
+            <div className="form-step">
+              <h2>PG Photos</h2>
               <div className="photo-upload">
                 <label className="photo-upload-btn">
                   📷 Upload Photos (max 10)
@@ -273,47 +314,43 @@ export default function PostPropertyPage() {
                     {previewUrls.map((url, i) => (
                       <div key={i} className="photo-preview">
                         <img src={url} alt="" />
-                        <button onClick={() => removeImage(i)}>✕</button>
+                        <button onClick={() => { setImages(p => p.filter((_, j) => j !== i)); setPreviewUrls(p => p.filter((_, j) => j !== i)); }}>✕</button>
                         {i === 0 && <span className="main-badge">Main</span>}
                       </div>
                     ))}
                   </div>
                 )}
               </div>
-            </div>
-          )}
 
-          {/* Step 4: Review */}
-          {step === 4 && (
-            <div className="form-step review-step">
-              <h2>Review & Submit</h2>
+              <h2 style={{ marginTop: 28 }}>Review Your Listing</h2>
               <div className="review-grid">
                 <div className="review-section">
                   <h3>Basic Info</h3>
-                  <div className="review-item"><span>Title</span><span>{form.title}</span></div>
-                  <div className="review-item"><span>Type</span><span>{form.listingType} / {form.type}</span></div>
-                  <div className="review-item"><span>Price</span><span>₹{Number(form.price).toLocaleString('en-IN')}</span></div>
-                </div>
-                <div className="review-section">
-                  <h3>Details</h3>
-                  <div className="review-item"><span>BHK</span><span>{form.bhk} BHK</span></div>
-                  <div className="review-item"><span>Area</span><span>{form.area} sqft</span></div>
-                  <div className="review-item"><span>Furnishing</span><span>{form.furnishing}</span></div>
+                  <div className="review-item"><span>PG Type</span><span>{form.pgType}</span></div>
+                  <div className="review-item"><span>Title</span><span style={{ fontSize: 12 }}>{form.title}</span></div>
+                  <div className="review-item"><span>Starting Rent</span><span>₹{Number(form.price).toLocaleString('en-IN')}/mo</span></div>
                 </div>
                 <div className="review-section">
                   <h3>Location</h3>
                   <div className="review-item"><span>Locality</span><span>{form.locality}</span></div>
                   <div className="review-item"><span>City</span><span>{form.city}</span></div>
-                  <div className="review-item"><span>State</span><span>{form.state}</span></div>
+                  <div className="review-item"><span>Deposit</span><span>₹{Number(form.deposit || 0).toLocaleString('en-IN')}</span></div>
                 </div>
                 <div className="review-section">
-                  <h3>Amenities & Photos</h3>
-                  <div className="review-item"><span>Amenities</span><span>{form.amenities.length} selected</span></div>
+                  <h3>Facilities</h3>
+                  <div className="review-item"><span>Room Types</span><span>{form.roomType.join(', ')}</span></div>
+                  <div className="review-item"><span>Meals</span><span>{form.mealsIncluded ? 'Included' : 'Not included'}</span></div>
+                  <div className="review-item"><span>Curfew</span><span>{form.curfewTime || 'No curfew'}</span></div>
+                </div>
+                <div className="review-section">
+                  <h3>Media</h3>
                   <div className="review-item"><span>Photos</span><span>{images.length} uploaded</span></div>
+                  <div className="review-item"><span>Amenities</span><span>{form.amenities.length} selected</span></div>
+                  <div className="review-item"><span>Nearby</span><span>{form.nearby.length} selected</span></div>
                 </div>
               </div>
               <div className="review-note">
-                📋 Your property will be reviewed by our team and activated within 24 hours.
+                📋 Your listing will be reviewed and made live within 24 hours.
               </div>
             </div>
           )}
@@ -321,14 +358,12 @@ export default function PostPropertyPage() {
           {/* Navigation */}
           <div className="step-nav">
             {step > 0 && <button className="btn btn-outline" onClick={() => setStep(s => s - 1)}>← Back</button>}
-            <div style={{flex:1}} />
+            <div style={{ flex: 1 }} />
             {step < STEPS.length - 1 ? (
-              <button className="btn btn-primary" disabled={!isStepValid()} onClick={() => setStep(s => s + 1)}>
-                Next →
-              </button>
+              <button className="btn btn-primary" onClick={() => setStep(s => s + 1)}>Next →</button>
             ) : (
               <button className="btn btn-primary btn-lg" onClick={handleSubmit} disabled={loading}>
-                {loading ? 'Posting...' : '🚀 Post Property FREE'}
+                {loading ? 'Listing PG...' : '🚀 List PG FREE'}
               </button>
             )}
           </div>

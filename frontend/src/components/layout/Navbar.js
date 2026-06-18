@@ -1,12 +1,11 @@
 import React, { useState } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import './Navbar.css';
 
 export default function Navbar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
-  const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
@@ -19,14 +18,15 @@ export default function Navbar() {
       <div className="container navbar-inner">
         <Link to="/" className="navbar-brand">
           <span className="brand-icon">🏠</span>
-          <span className="brand-text">No<span className="brand-accent">Broker</span></span>
+          <span className="brand-text">PG <span className="brand-accent">BRO</span></span>
         </Link>
 
         <div className={`navbar-links ${menuOpen ? 'open' : ''}`}>
-          <Link to="/properties?listingType=rent" className="nav-link" onClick={() => setMenuOpen(false)}>Rent</Link>
-          <Link to="/properties?listingType=sale" className="nav-link" onClick={() => setMenuOpen(false)}>Buy</Link>
-          <Link to="/properties?listingType=pg" className="nav-link" onClick={() => setMenuOpen(false)}>PG/Hostel</Link>
-          {isOwner && <Link to="/post-property" className="nav-link highlight" onClick={() => setMenuOpen(false)}>+ Post Property</Link>}
+          <Link to="/properties?pgType=boys" className="nav-link boys" onClick={() => setMenuOpen(false)}>👦 Boys PG</Link>
+          <Link to="/properties?pgType=girls" className="nav-link girls" onClick={() => setMenuOpen(false)}>👩 Girls PG</Link>
+          <Link to="/properties?pgType=colive" className="nav-link colive" onClick={() => setMenuOpen(false)}>🤝 Co-Living</Link>
+          <Link to="/properties?pgType=hostel" className="nav-link" onClick={() => setMenuOpen(false)}>🏨 Hostel</Link>
+          {isOwner && <Link to="/post-property" className="nav-link highlight" onClick={() => setMenuOpen(false)}>+ List Your PG</Link>}
         </div>
 
         <div className="navbar-actions">
@@ -43,8 +43,8 @@ export default function Navbar() {
                   </div>
                   <div className="divider" />
                   {isAdmin && <Link to="/admin" className="dropdown-item" onClick={() => setDropdownOpen(false)}>🛡️ Admin Panel</Link>}
-                  {isOwner && <Link to="/owner-dashboard" className="dropdown-item" onClick={() => setDropdownOpen(false)}>🏘️ My Listings</Link>}
-                  <Link to="/my-dashboard" className="dropdown-item" onClick={() => setDropdownOpen(false)}>❤️ Saved Properties</Link>
+                  {isOwner && <Link to="/owner-dashboard" className="dropdown-item" onClick={() => setDropdownOpen(false)}>🏘️ My PG Listings</Link>}
+                  <Link to="/my-dashboard" className="dropdown-item" onClick={() => setDropdownOpen(false)}>❤️ Saved PGs</Link>
                   <Link to="/chat" className="dropdown-item" onClick={() => setDropdownOpen(false)}>💬 Messages</Link>
                   <Link to="/profile" className="dropdown-item" onClick={() => setDropdownOpen(false)}>👤 Profile</Link>
                   <div className="divider" />

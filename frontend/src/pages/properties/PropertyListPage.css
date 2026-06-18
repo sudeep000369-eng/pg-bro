@@ -1,37 +1,41 @@
-.property-list-page { padding: 28px 0 60px; }
-
-.list-topbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
+.property-list-page { padding: 24px 0 60px; }
+.list-topbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 14px; flex-wrap: wrap; }
 .list-title { font-size: 22px; font-weight: 700; }
-.list-count { color: var(--text-light); font-size: 14px; margin-top: 4px; }
+.list-count { color: var(--text-light); font-size: 13px; margin-top: 3px; }
 .list-controls { display: flex; align-items: center; gap: 10px; }
-.list-controls .form-control { width: 180px; }
+.list-search { margin-bottom: 14px; }
+.list-search .form-control { max-width: 480px; }
 
-.list-search { margin-bottom: 16px; }
-.list-search .form-control { max-width: 500px; }
+/* PG Type Tabs */
+.pg-type-tabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+.pg-tab { padding: 7px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; background: white; border: 1.5px solid var(--border); color: var(--text); cursor: pointer; transition: all 0.2s; }
+.pg-tab:hover { border-color: var(--primary); color: var(--primary); }
+.pg-tab.active { background: var(--primary); border-color: var(--primary); color: white; }
+.pg-tab.boys.active { background: #1d3557; border-color: #1d3557; }
+.pg-tab.girls.active { background: #e63946; border-color: #e63946; }
+.pg-tab.colive.active { background: #457b9d; border-color: #457b9d; }
+.pg-tab.hostel.active { background: #2d6a4f; border-color: #2d6a4f; }
 
-.filters-panel { background: white; border-radius: 14px; padding: 20px; box-shadow: var(--shadow); margin-bottom: 20px; border: 1px solid var(--border); }
-.filters-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; margin-bottom: 12px; }
+.filters-panel { background: white; border-radius: 14px; padding: 20px; box-shadow: var(--shadow); margin-bottom: 16px; border: 1px solid var(--border); }
+.filters-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; margin-bottom: 12px; }
 .filters-grid .form-group { margin-bottom: 0; }
 
-.filter-count { background: white; color: var(--primary); border-radius: 50%; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; margin-left: 4px; }
+.filter-count { background: white; color: var(--primary); border-radius: 50%; width: 17px; height: 17px; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; margin-left: 4px; }
 
-.quick-filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
-.filter-chip { padding: 7px 16px; border-radius: 20px; font-size: 13px; font-weight: 500; background: white; border: 1.5px solid var(--border); color: var(--text); cursor: pointer; transition: all 0.2s; }
+.quick-filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; }
+.filter-chip { padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 500; background: white; border: 1.5px solid var(--border); color: var(--text); cursor: pointer; transition: all 0.2s; }
 .filter-chip:hover { border-color: var(--primary); color: var(--primary); }
 .filter-chip.active { background: var(--primary); border-color: var(--primary); color: white; }
 
-.properties-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; }
-
+.properties-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 22px; }
 .pagination { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 40px; flex-wrap: wrap; }
-
-.empty-state { text-align: center; padding: 80px 20px; }
-.empty-icon { font-size: 64px; margin-bottom: 16px; }
-.empty-state h3 { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+.empty-state { text-align: center; padding: 72px 20px; }
+.empty-icon { font-size: 60px; margin-bottom: 14px; }
+.empty-state h3 { font-size: 19px; font-weight: 700; margin-bottom: 6px; }
 .empty-state p { color: var(--text-light); }
 .mt-16 { margin-top: 16px; }
 
 @media (max-width: 600px) {
   .list-controls { flex-wrap: wrap; }
-  .list-controls .form-control { width: 140px; }
   .filters-grid { grid-template-columns: 1fr 1fr; }
 }

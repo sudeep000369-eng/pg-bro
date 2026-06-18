@@ -2,34 +2,34 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import PropertyCard from '../components/properties/PropertyCard';
 import { getFeaturedProperties } from '../utils/api';
-import { CITIES } from '../utils/helpers';
+import { CITIES, PG_TYPES } from '../utils/helpers';
 import './HomePage.css';
 
 const STATS = [
-  { value: '1.2M+', label: 'Properties Listed', icon: '🏘️' },
-  { value: '50L+', label: 'Happy Families', icon: '👨‍👩‍👧‍👦' },
-  { value: '0', label: 'Brokerage', icon: '💰' },
-  { value: '100+', label: 'Cities', icon: '🌆' }
+  { value: '50,000+', label: 'PGs & Hostels', icon: '🏠' },
+  { value: '2L+', label: 'Happy Tenants', icon: '😊' },
+  { value: '₹0', label: 'Brokerage', icon: '💰' },
+  { value: '50+', label: 'Cities', icon: '🌆' }
 ];
 
 const HOW_IT_WORKS = [
-  { icon: '🔍', title: 'Search Property', desc: 'Search from thousands of verified properties across India without any broker' },
-  { icon: '📞', title: 'Contact Owner', desc: 'Directly connect with owners. No broker in between, no hidden charges' },
-  { icon: '🏠', title: 'Move In!', desc: 'Visit the property, finalize the deal, and move in. Simple and hassle-free' }
+  { icon: '🔍', title: 'Search PG', desc: 'Filter by Boys, Girls, or Co-living. Set your budget and preferred location.' },
+  { icon: '📞', title: 'Contact Owner', desc: 'Chat directly with PG owners — no broker, no extra charges, no middlemen.' },
+  { icon: '🏠', title: 'Move In!', desc: 'Visit the PG, finalize your stay, and move in the same day.' }
 ];
 
-const WHY_NOBROKER = [
-  { icon: '💸', title: 'Zero Brokerage', desc: 'Save lakhs on brokerage. Connect directly with property owners.' },
-  { icon: '✅', title: 'Verified Properties', desc: 'All properties are verified by our team for authenticity.' },
-  { icon: '🔒', title: '100% Safe & Secure', desc: 'Your data and transactions are fully secured and encrypted.' },
-  { icon: '📱', title: 'Easy to Use', desc: 'List or find a property in minutes with our simple interface.' },
-  { icon: '🤝', title: 'Owner to Renter', desc: 'Direct communication between owner and tenant. No middlemen.' },
-  { icon: '⚡', title: 'Fast & Efficient', desc: 'Find your ideal property faster with advanced filters and search.' }
+const WHY_PG_BRO = [
+  { icon: '💸', title: 'Zero Brokerage', desc: 'Connect directly with PG owners. Save thousands on broker fees.' },
+  { icon: '✅', title: 'Verified PGs', desc: 'Every listing is verified for safety and accuracy before going live.' },
+  { icon: '👩‍🔒', title: 'Safe for Girls', desc: 'Dedicated ladies-only PGs with verified security and curfew details.' },
+  { icon: '🤝', title: 'Co-living Options', desc: 'Modern co-living spaces for working professionals across all cities.' },
+  { icon: '🍽️', title: 'Meals Included', desc: 'Find PGs with home-cooked meals — breakfast, lunch, and dinner.' },
+  { icon: '💬', title: 'Direct Chat', desc: 'Message owners directly in-app. No phone calls needed to check availability.' }
 ];
 
 export default function HomePage() {
   const navigate = useNavigate();
-  const [search, setSearch] = useState({ city: '', listingType: 'rent', query: '' });
+  const [search, setSearch] = useState({ city: '', pgType: '', query: '' });
   const [featured, setFeatured] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -44,7 +44,7 @@ export default function HomePage() {
     e.preventDefault();
     const params = new URLSearchParams();
     if (search.city) params.set('city', search.city);
-    if (search.listingType) params.set('listingType', search.listingType);
+    if (search.pgType) params.set('pgType', search.pgType);
     if (search.query) params.set('search', search.query);
     navigate(`/properties?${params.toString()}`);
   };
@@ -55,34 +55,48 @@ export default function HomePage() {
       <section className="hero">
         <div className="hero-overlay" />
         <div className="container hero-content">
-          <div className="hero-badge">🎉 India's #1 Broker-Free Property Platform</div>
-          <h1 className="hero-title">Find Your <span>Dream Home</span><br />Without Any Broker</h1>
-          <p className="hero-subtitle">Save lakhs on brokerage. Connect directly with owners across 100+ cities.</p>
+          <div className="hero-badge">🎉 India's Fastest Growing PG Search Platform</div>
+          <h1 className="hero-title">Find Your Perfect <span>PG, Hostel</span><br />or Co-living Space</h1>
+          <p className="hero-subtitle">Boys PG · Girls PG · Co-living · Hostels — Zero brokerage, direct owner contact</p>
 
           <form className="search-box" onSubmit={handleSearch}>
+            {/* PG Type Tabs */}
             <div className="search-tabs">
-              {['rent', 'sale', 'pg'].map(t => (
-                <button key={t} type="button" className={`search-tab ${search.listingType === t ? 'active' : ''}`}
-                  onClick={() => setSearch(s => ({ ...s, listingType: t }))}>
-                  {t === 'pg' ? 'PG/Hostel' : t === 'sale' ? 'Buy' : 'Rent'}
-                </button>
-              ))}
+              <button type="button" className={`search-tab ${search.pgType === '' ? 'active' : ''}`} onClick={() => setSearch(s => ({ ...s, pgType: '' }))}>All PGs</button>
+              <button type="button" className={`search-tab boys-tab ${search.pgType === 'boys' ? 'active-boys' : ''}`} onClick={() => setSearch(s => ({ ...s, pgType: 'boys' }))}>👦 Boys</button>
+              <button type="button" className={`search-tab girls-tab ${search.pgType === 'girls' ? 'active-girls' : ''}`} onClick={() => setSearch(s => ({ ...s, pgType: 'girls' }))}>👩 Girls</button>
+              <button type="button" className={`search-tab colive-tab ${search.pgType === 'colive' ? 'active-colive' : ''}`} onClick={() => setSearch(s => ({ ...s, pgType: 'colive' }))}>🤝 Co-Living</button>
             </div>
             <div className="search-inputs">
               <select className="form-control" value={search.city} onChange={e => setSearch(s => ({ ...s, city: e.target.value }))}>
                 <option value="">📍 Select City</option>
                 {CITIES.map(c => <option key={c} value={c}>{c}</option>)}
               </select>
-              <input className="form-control" placeholder="🔍 Locality, landmark, or property name..." value={search.query}
+              <input className="form-control" placeholder="🔍 Locality, landmark, PG name..." value={search.query}
                 onChange={e => setSearch(s => ({ ...s, query: e.target.value }))} />
-              <button type="submit" className="btn btn-primary btn-lg">Search</button>
+              <button type="submit" className="btn btn-primary btn-lg">Search PG</button>
             </div>
           </form>
 
           <div className="popular-cities">
             <span>Popular:</span>
-            {['Bangalore', 'Mumbai', 'Delhi', 'Hyderabad', 'Pune'].map(c => (
-              <button key={c} className="city-chip" onClick={() => navigate(`/properties?city=${c}&listingType=rent`)}>{c}</button>
+            {['Bangalore', 'Mumbai', 'Hyderabad', 'Pune', 'Delhi'].map(c => (
+              <button key={c} className="city-chip" onClick={() => navigate(`/properties?city=${c}`)}>{c}</button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* PG Type Quick Links */}
+      <section className="pg-types-section">
+        <div className="container">
+          <div className="pg-types-grid">
+            {PG_TYPES.map(t => (
+              <div key={t.value} className="pg-type-card" onClick={() => navigate(`/properties?pgType=${t.value}`)}>
+                <div className="pg-type-icon">{t.icon}</div>
+                <div className="pg-type-label">{t.label}</div>
+                <div className="pg-type-arrow">→</div>
+              </div>
             ))}
           </div>
         </div>
@@ -103,11 +117,16 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Featured Properties */}
+      {/* Featured PGs */}
       <section className="section">
         <div className="container">
-          <h2 className="section-title">⭐ Featured Properties</h2>
-          <p className="section-subtitle">Handpicked properties from verified owners</p>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+            <div>
+              <h2 className="section-title">⭐ Featured PGs</h2>
+              <p className="section-subtitle">Handpicked verified PGs across top cities</p>
+            </div>
+            <button className="btn btn-outline btn-sm" onClick={() => navigate('/properties')}>View All →</button>
+          </div>
           {loading ? (
             <div className="loading"><div className="spinner" /></div>
           ) : featured.length > 0 ? (
@@ -117,21 +136,18 @@ export default function HomePage() {
           ) : (
             <div className="empty-state">
               <div className="empty-icon">🏠</div>
-              <p>No featured properties yet. Be the first to post!</p>
-              <button className="btn btn-primary" onClick={() => navigate('/post-property')}>Post Property</button>
+              <p>No featured PGs yet. Be the first to list!</p>
+              <button className="btn btn-primary" onClick={() => navigate('/post-property')}>List Your PG</button>
             </div>
           )}
-          <div className="text-center mt-24">
-            <button className="btn btn-outline btn-lg" onClick={() => navigate('/properties')}>View All Properties →</button>
-          </div>
         </div>
       </section>
 
       {/* How It Works */}
       <section className="section how-section">
         <div className="container">
-          <h2 className="section-title text-center">How It Works</h2>
-          <p className="section-subtitle text-center">Find your property in 3 simple steps</p>
+          <h2 className="section-title text-center">How PG BRO Works</h2>
+          <p className="section-subtitle text-center">Find your perfect PG in 3 easy steps</p>
           <div className="how-grid">
             {HOW_IT_WORKS.map((h, i) => (
               <div key={i} className="how-card">
@@ -145,13 +161,13 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Why NoBroker */}
+      {/* Why PG BRO */}
       <section className="section">
         <div className="container">
-          <h2 className="section-title text-center">Why Choose NoBroker?</h2>
-          <p className="section-subtitle text-center">The smarter way to find your next home</p>
+          <h2 className="section-title text-center">Why Choose PG BRO?</h2>
+          <p className="section-subtitle text-center">The smartest way to find your next PG</p>
           <div className="why-grid">
-            {WHY_NOBROKER.map((w, i) => (
+            {WHY_PG_BRO.map((w, i) => (
               <div key={i} className="why-card">
                 <div className="why-icon">{w.icon}</div>
                 <h3>{w.title}</h3>
@@ -166,14 +182,14 @@ export default function HomePage() {
       <section className="cta-section">
         <div className="container cta-inner">
           <div className="cta-text">
-            <h2>Are You a Property Owner?</h2>
-            <p>List your property for FREE and connect directly with thousands of genuine buyers and renters. No brokerage. No hassle.</p>
+            <h2>Do You Own a PG or Hostel?</h2>
+            <p>List your PG for FREE and get genuine tenants directly — no broker, no commission, no hassle.</p>
           </div>
           <div className="cta-actions">
-            <button className="btn btn-lg" style={{background:'white',color:'var(--primary)',fontWeight:700}} onClick={() => navigate('/post-property')}>
-              🏠 Post Property FREE
+            <button className="btn btn-lg" style={{ background: 'white', color: 'var(--primary)', fontWeight: 700 }} onClick={() => navigate('/post-property')}>
+              🏠 List Your PG FREE
             </button>
-            <button className="btn btn-outline btn-lg" style={{borderColor:'white',color:'white'}} onClick={() => navigate('/register')}>
+            <button className="btn btn-outline btn-lg" style={{ borderColor: 'white', color: 'white' }} onClick={() => navigate('/register')}>
               Sign Up Now
             </button>
           </div>

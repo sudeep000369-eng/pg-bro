@@ -28,7 +28,7 @@ export default function RegisterPage() {
     <div className="auth-page">
       <div className="auth-card">
         <div className="auth-header">
-          <div className="auth-logo">🏠 NoBroker</div>
+          <div className="auth-logo">🏠 PG BRO</div>
           <h1>Create Account</h1>
           <p>Join for free and find your perfect home without any broker</p>
         </div>
@@ -46,7 +46,7 @@ export default function RegisterPage() {
           </div>
           <div className="form-group">
             <label>Phone Number</label>
-            <input className="form-control" type="tel" placeholder="+91 9876543210" required
+            <input className="form-control" type="tel" placeholder="Enter your phone number" required
               value={form.phone} onChange={e => setForm(f => ({ ...f, phone: e.target.value }))} />
           </div>
           <div className="form-group">

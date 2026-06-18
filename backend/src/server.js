@@ -52,7 +52,7 @@ io.on('connection', (socket) => {
   });
 });
 
-app.get('/', (req, res) => res.json({ message: 'NoBroker Clone API Running ✅' }));
+app.get('/', (req, res) => res.json({ message: 'PG BRO API Running ✅' }));
 
 const PORT = process.env.PORT || 5000;
 server.listen(PORT, () => console.log(`🚀 Server running on port ${PORT}`));

@@ -29,7 +29,7 @@ export default function LoginPage() {
     <div className="auth-page">
       <div className="auth-card">
         <div className="auth-header">
-          <div className="auth-logo">🏠 NoBroker</div>
+          <div className="auth-logo">🏠 PG BRO</div>
           <h1>Welcome Back!</h1>
           <p>Login to find your dream home without any broker</p>
         </div>
@@ -56,7 +56,7 @@ export default function LoginPage() {
         <div className="auth-demo">
           <p>Demo accounts:</p>
           <div className="demo-accounts">
-            <button onClick={() => setForm({ email: 'admin@nobroker.com', password: 'Admin@123' })}>Admin</button>
+            <button onClick={() => setForm({ email: 'admin@pgbro.com', password: 'Admin@123' })}>Admin</button>
             <button onClick={() => setForm({ email: 'owner1@test.com', password: 'Owner@123' })}>Owner</button>
             <button onClick={() => setForm({ email: 'tenant1@test.com', password: 'Tenant@123' })}>Tenant</button>
           </div>
